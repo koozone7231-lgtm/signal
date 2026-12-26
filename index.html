@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIGNAL - 친구와 하는 3대3 전술 슈팅 게임</title>
+<meta name="description" content="친구와 방을 만들어 3대3으로 겨루는 Windows용 1인칭 전술 슈팅 게임입니다. 소개와 조작법을 보고 최신 버전을 받을 수 있습니다.">
+<meta name="theme-color" content="#12191b">
+<meta property="og:url" content="https://koozone7231-lgtm.github.io/signal/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SIGNAL">
+<meta property="og:description" content="친구와 방을 만들어 3대3으로 겨루는 1인칭 전술 슈팅 게임">
+<meta property="og:image" content="https://koozone7231-lgtm.github.io/signal/images/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2312191b'/%3E%3Cpath d='M16 9v18M9 14h14M11 20h10' stroke='%23f0f3f0' stroke-width='3'/%3E%3Cpath d='M13 4h6v5h-6z' fill='%23e64228'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/signal-bold.woff" as="font" type="font/woff" crossorigin>
+<style>
+@font-face { font-family: Signal; font-weight: 500; src: url("fonts/signal-medium.woff") format("woff"); font-display: swap; }
+@font-face { font-family: Signal; font-weight: 800; src: url("fonts/signal-bold.woff") format("woff"); font-display: swap; }
+:root {
+  --ink: #12191b; --ink-soft: #1c2527; --line: rgba(240, 243, 240, .16);
+  --paper: #f0f3f0; --soft: rgba(240, 243, 240, .74); --needle: #e64228;
+  --edge: 56px; --side: 372px;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { background: var(--ink); color-scheme: dark; scroll-behavior: smooth; }
+body { font: 500 17px/1.75 Signal, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color: var(--paper); word-break: keep-all; overflow-wrap: break-word; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--paper); outline-offset: 4px; }
+h1, h2, h3, .big { font-weight: 800; line-height: 1.25; }
+h2 { font-size: 44px; }
+h3 { font-size: 23px; }
+p { max-width: 40em; text-wrap: pretty; }
+.soft { color: var(--soft); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 16px; z-index: 9; padding: 8px 16px; background: var(--paper); color: var(--ink); }
+
+/* 왼쪽 메뉴가 첫 화면의 풍경 위에 놓이고, 내려가도 그대로 따라온다 */
+.page { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); }
+.view { grid-area: 1 / 1 / 2 / 3; height: 100vh; min-height: 620px; background: var(--ink) url("images/relay_menu.webp") 62% 50% / cover; }
+.side { grid-area: 1 / 1 / 3 / 2; }
+.menu { position: sticky; top: 0; height: 100vh; min-height: 620px; padding: 56px 24px 48px var(--edge); display: flex; flex-direction: column; }
+.wordmark { font-size: 44px; letter-spacing: .055em; line-height: 1.1; }
+.tagline { margin-top: 14px; font-size: 16px; line-height: 1.6; color: var(--soft); }
+nav { margin-top: 44px; }
+nav a { display: block; width: max-content; padding: 5px 0 5px 18px; border-left: 3px solid transparent; font-size: 25px; font-weight: 800; line-height: 1.3; text-decoration: none; color: rgba(240, 243, 240, .62); }
+nav a:hover, nav a[aria-current] { color: var(--paper); border-left-color: var(--needle); }
+nav a.small { font-size: 18px; font-weight: 500; }
+nav .gap { height: 18px; }
+.get { margin-top: auto; }
+.download { display: block; width: 100%; max-width: 260px; padding: 15px 20px; border-radius: 4px; text-align: center; font-size: 20px; font-weight: 800; line-height: 1.4; text-decoration: none; color: #fff; background: var(--needle); }
+.download:hover { background: #cf3a22; }
+.download[aria-disabled=true] { color: rgba(240, 243, 240, .8); background: rgba(240, 243, 240, .14); cursor: default; }
+.facts { margin-top: 12px; font-size: 14px; line-height: 1.6; color: var(--soft); }
+.facts > span:not([hidden]) ~ span:not([hidden])::before { content: " · "; }
+
+main { grid-area: 2 / 2 / 3 / 3; padding: 0 var(--edge) 0 40px; }
+main > * { max-width: 1180px; }
+section { padding: 104px 0 24px; scroll-margin-top: -40px; }
+.lead { padding-top: 112px; }
+.lead .big { font-size: 34px; line-height: 1.5; max-width: 26em; }
+.lead p + p { margin-top: 20px; }
+.shot { margin-top: 32px; }
+.shot img { width: 100%; }
+.shot figcaption { margin-top: 10px; font-size: 15px; color: var(--soft); }
+h2 + p { margin-top: 16px; }
+
+/* 이름은 왼쪽, 설명은 오른쪽 */
+.rows { margin-top: 40px; border-bottom: 1px solid var(--line); }
+.rows > div { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 0 32px; padding: 22px 0; border-top: 1px solid var(--line); }
+.rows dt { font-size: 23px; font-weight: 800; line-height: 1.4; }
+.rows dt small { display: block; font-size: 15px; font-weight: 500; color: var(--soft); }
+.rows dd { margin: 0; max-width: 40em; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; margin-top: 40px; }
+.person { border-top: 4px solid var(--c); padding-top: 18px; }
+.person h3 { font-size: 30px; }
+.person > p { color: var(--soft); }
+.person dl { margin-top: 18px; }
+.person dt { margin-top: 16px; font-weight: 800; }
+.person dd { margin: 0; }
+
+.guns { margin-top: 32px; display: grid; grid-template-columns: repeat(3, 1fr); background: #a3ada9; color: var(--ink); }
+.guns figure { padding: 40px 32px 24px; display: flex; flex-direction: column; justify-content: space-between; }
+.guns img { width: 100%; height: 190px; object-fit: contain; }
+.guns figcaption { margin-top: 24px; font-size: 16px; line-height: 1.6; }
+.guns b { display: block; font-size: 22px; font-weight: 800; }
+
+kbd { display: inline-block; min-width: 34px; padding: 2px 9px; margin: 2px 6px 2px 0; border: 2px solid rgba(240, 243, 240, .55); border-radius: 5px; font: 500 15px/1.6 Signal, "Malgun Gothic", sans-serif; text-align: center; color: var(--paper); white-space: nowrap; }
+.keys { margin-top: 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; border-bottom: 1px solid var(--line); }
+.keys > div { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 0 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
+.keys dt { white-space: nowrap; }
+.keys kbd { margin-right: 5px; }
+.keys dd { margin: 0; line-height: 1.5; }
+
+ol.steps { margin-top: 32px; padding: 0; list-style: none; counter-reset: n; }
+ol.steps li { counter-increment: n; position: relative; padding: 0 0 22px 48px; max-width: 43em; }
+ol.steps li::before { content: counter(n); position: absolute; left: 0; font-size: 24px; font-weight: 800; line-height: 1.25; }
+.note { margin-top: 8px; padding-left: 18px; border-left: 3px solid var(--needle); }
+.note p + p { margin-top: 8px; }
+.after { margin-top: 28px; }
+.changes { margin-top: 24px; padding-left: 20px; }
+.changes li { padding: 3px 0; }
+[data-failed] { display: none; margin-top: 14px; }
+[data-state=failed] [data-failed] { display: block; }
+[data-state=failed] [data-ready] { display: none; }
+.get.last { display: none; }
+footer { margin-top: 96px; padding: 28px 0 56px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); }
+
+@media (max-width: 1240px) { :root { --side: 316px; --edge: 36px; } .keys { grid-template-columns: 1fr; } .rows > div { grid-template-columns: 170px minmax(0, 1fr); } h2 { font-size: 38px; } .lead .big { font-size: 29px; } }
+@media (min-width: 901px) and (max-height: 760px) { .menu { padding-top: 36px; padding-bottom: 28px; } nav { margin-top: 24px; } nav a { font-size: 21px; padding: 3px 0 3px 18px; } nav a.small { font-size: 16px; } nav .gap { height: 8px; } }
+@media (max-width: 900px) {
+  :root { --edge: 20px; }
+  body { font-size: 16px; }
+  .page { display: block; }
+  .view { height: 62vh; min-height: 0; background: var(--ink) url("images/relay_phone.webp") 50% 30% / cover; }
+  .menu { position: static; height: auto; min-height: 0; padding: 28px var(--edge) 0; }
+  .tagline { font-size: 18px; margin-top: 10px; }
+  nav { display: none; }
+  .get { margin-top: 24px; }
+  .get.last { display: block; margin-top: 32px; }
+  .download { max-width: none; }
+  main { padding: 0 var(--edge); }
+  section, .lead { padding: 64px 0 8px; scroll-margin-top: 0; }
+  .lead .big { font-size: 23px; }
+  h2 { font-size: 32px; }
+  .shot { margin: 24px calc(var(--edge) * -1) 0; }
+  .shot figcaption { padding: 0 var(--edge); }
+  .rows > div { grid-template-columns: 1fr; gap: 6px; }
+  .rows dt small { display: inline; margin-left: 8px; }
+  .two { grid-template-columns: 1fr; gap: 40px; }
+  .guns { grid-template-columns: 1fr; margin: 24px calc(var(--edge) * -1) 0; }
+  .guns figure { padding: 28px var(--edge) 8px; } .guns figure:last-child { padding-bottom: 28px; }
+  .guns img { height: 130px; } .guns figcaption { margin-top: 14px; }
+  .keys > div { grid-template-columns: 158px minmax(0, 1fr); }
+}
+@media (min-width: 560px) and (max-width: 900px) { .view { background: var(--ink) url("images/relay.webp") 60% 24% / cover; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#modes">본문으로 바로 가기</a>
+<div class="page">
+  <div class="view" role="img" aria-label="해 질 무렵의 중계소 맵. 가운데에 꼭대기가 빨간 중계탑이 서 있습니다."></div>
+
+  <header class="side">
+    <div class="menu">
+      <h1 class="wordmark">SIGNAL</h1>
+      <p class="tagline">친구와 방을 만들어 3대3으로 겨루는<br>1인칭 전술 슈팅 게임입니다.</p>
+      <nav aria-label="페이지 메뉴">
+        <a href="#modes">모드</a>
+        <a href="#map">맵</a>
+        <a href="#characters">캐릭터</a>
+        <a href="#guns">총</a>
+        <div class="gap"></div>
+        <a class="small" href="#controls">조작</a>
+        <a class="small" href="#invite">친구 초대</a>
+        <a class="small" href="#install">설치 방법</a>
+        <a class="small" href="#changes">바뀐 점</a>
+      </nav>
+      <div class="get">
+        <a class="download" role="link" aria-disabled="true" data-download>준비 중입니다</a>
+        <p class="facts"><span data-detail hidden>버전 <span data-version></span></span><span data-detail hidden><span data-date></span></span><span data-detail hidden><span data-size></span></span><span>Windows 전용</span></p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="lead">
+      <p class="big">두 팀이 공격과 수비로 나뉘어 교란기를 설치하고 해체합니다. 4라운드를 먼저 이기면 승리합니다.</p>
+      <p class="soft">라운드마다 번 돈으로 총과 방어구, 스킬을 삽니다. 쓰러지면 그 라운드가 끝날 때까지 우리 팀의 화면을 봅니다.</p>
+      <figure class="shot"><img src="images/site.webp" width="1600" height="900" alt="경기 화면. 주황색 A 사이트 바닥에 교란기가 설치되어 있고, 위쪽 시계에 폭발까지 37초가 남았다고 나옵니다.">
+        <figcaption>A 사이트에 교란기를 설치한 모습. 40초를 지키면 공격팀이 이깁니다.</figcaption></figure>
+    </section>
+
+    <section id="modes">
+      <h2>모드</h2>
+      <dl class="rows">
+        <div><dt>일반전 <small>3대3, 친구와</small></dt><dd>공격팀은 A나 B 사이트에 교란기를 설치하고, 수비팀은 설치를 막거나 해체합니다. 3라운드마다 공격과 수비가 바뀝니다. 두 팀에 한 명씩만 있어도 시작할 수 있습니다.</dd></div>
+        <div><dt>데스매치 <small>최대 8명, 친구와</small></dt><dd>팀 없이 모두가 적입니다. 20킬을 먼저 하거나, 5분이 지났을 때 킬이 가장 많은 사람이 이깁니다. 쓰러진 자리에는 체력을 채워 주는 힐팩이 떨어집니다.</dd></div>
+        <div><dt>일반전 연습 <small>혼자</small></dt><dd>일반전과 같은 규칙으로 혼자 연습합니다. 적은 정해진 자리에 서서 쏘고, 아직 돌아다니지는 않습니다. 인터넷이 없어도 할 수 있습니다.</dd></div>
+        <div><dt>훈련장 <small>혼자</small></dt><dd>표적을 쏘면서 총의 반동과 스킬을 익힙니다. 쓴 스킬은 2초마다 다시 채워집니다.</dd></div>
+      </dl>
+    </section>
+
+    <section id="map">
+      <h2>중계소</h2>
+      <p>지금 있는 맵은 중계소 하나입니다. A로 가는 길이 셋, B로 가는 길이 넷이고, 어느 쪽이든 달려서 12초쯤 걸립니다. 벽에 그은 띠가 주황이면 A, 보라면 B, 청록이면 중앙, 파랑이면 수비 쪽입니다.</p>
+      <figure class="shot"><img loading="lazy" src="images/defense.webp" width="1600" height="900" alt="공격과 수비가 바뀐 라운드의 시작 화면. 왼쪽 벽에 B, 오른쪽 벽에 A를 가리키는 화살표가 있습니다.">
+        <figcaption>공격과 수비가 바뀐 라운드. 벽의 화살표가 사이트 쪽을 가리킵니다.</figcaption></figure>
+    </section>
+
+    <section id="characters">
+      <h2>캐릭터</h2>
+      <p>경기를 시작할 때 둘 중 한 명을 고르고, 그 경기가 끝날 때까지 바꾸지 않습니다.</p>
+      <!-- 캐릭터 그림 자리: images/character.webp (가로 1600 × 세로 900 권장). 파일을 넣으면 저절로 나오고, 없으면 이 부분은 보이지 않는다 -->
+      <figure class="shot" data-optional hidden><img data-src="images/character.webp" width="1600" height="900" alt="게임 맵에 서 있는 노이즈. 검은 단발에 흑백 재킷을 입었다"></figure>
+      <figure class="shot"><img loading="lazy" src="images/select.webp" width="1600" height="900" alt="캐릭터 선택 화면. 왼쪽은 분홍색 노이즈, 오른쪽은 하늘색 에코입니다."></figure>
+      <div class="two">
+        <div class="person" style="--c:#ff6bc7">
+          <h3>노이즈</h3>
+          <p>적의 눈을 가리고 먼저 들어갑니다.</p>
+          <dl>
+            <dt><kbd>Q</kbd>교란탄</dt><dd>던지고 1초쯤 뒤에 터집니다. 터진 곳에서 11m 안에 보이는 적은 최대 3초 동안 앞을 보지 못합니다.</dd>
+            <dt><kbd>E</kbd>대시</dt><dd>움직이는 방향으로 6m를 빠르게 치고 나갑니다. 라운드마다 한 번 무료입니다.</dd>
+          </dl>
+        </div>
+        <div class="person" style="--c:#59e0ff">
+          <h3>에코</h3>
+          <p>벽 너머의 적을 찾고 시야를 끊습니다.</p>
+          <dl>
+            <dt><kbd>Q</kbd>연막</dt><dd>14초 동안 나와 적 모두의 시야를 가리는 구름을 만듭니다. 총알은 지나갑니다.</dd>
+            <dt><kbd>E</kbd>음파 탐지기</dt><dd>던진 자리에 붙어 15m 안의 적을 벽 너머까지 보여 줍니다. 라운드마다 한 번 무료입니다.</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="guns">
+      <h2>총</h2>
+      <p>멈춰서 쏘아야 정확합니다. 연사하면 탄이 퍼지고 화면이 튀므로 반동을 익혀야 합니다. 총마다 스킨이 세 가지 있고, 모양만 다를 뿐 성능은 같습니다.</p>
+      <div class="guns">
+        <figure><img loading="lazy" src="images/rifle_a.webp" alt="검은색 소총"><figcaption><b>소총</b>2,900크레딧, 1.5배 조준경</figcaption></figure>
+        <figure><img loading="lazy" src="images/smg_b.webp" alt="밝은 회색에 빨간 선이 있는 SMG"><figcaption><b>SMG</b>1,500크레딧, 1.25배 조준경</figcaption></figure>
+        <figure><img loading="lazy" src="images/pistol_c.webp" alt="모래색 손잡이가 달린 권총"><figcaption><b>권총</b>무료, 조준경 없음</figcaption></figure>
+      </div>
+      <figure class="shot"><img loading="lazy" src="images/scope.webp" width="1600" height="900" alt="소총의 육각형 조준경으로 앞을 겨눈 화면">
+        <figcaption>소총의 조준경. 가운데 점이 탄이 가는 곳이고, 둘레의 원이 탄이 퍼지는 범위입니다.</figcaption></figure>
+    </section>
+
+    <section id="controls">
+      <h2>조작</h2>
+      <dl class="keys">
+        <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>이동</dd></div>
+        <div><dt><kbd>왼쪽 클릭</kbd></dt><dd>사격</dd></div>
+        <div><dt><kbd>Shift</kbd></dt><dd>걷기 (느리지만 덜 퍼짐)</dd></div>
+        <div><dt><kbd>오른쪽 클릭</kbd></dt><dd>누르고 있으면 조준경 보기</dd></div>
+        <div><dt><kbd>Ctrl</kbd></dt><dd>앉기</dd></div>
+        <div><dt><kbd>R</kbd></dt><dd>재장전</dd></div>
+        <div><dt><kbd>Space</kbd></dt><dd>점프</dd></div>
+        <div><dt><kbd>1</kbd><kbd>2</kbd></dt><dd>주무기와 권총 바꾸기 (휠도 됩니다)</dd></div>
+        <div><dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>스킬</dd></div>
+        <div><dt><kbd>F</kbd></dt><dd>누르고 있으면 교란기 설치, 해체</dd></div>
+        <div><dt><kbd>B</kbd></dt><dd>상점 (구매 시간에만)</dd></div>
+        <div><dt><kbd>Tab</kbd></dt><dd>누르고 있으면 점수판</dd></div>
+      </dl>
+    </section>
+
+    <section id="invite">
+      <h2>친구 초대</h2>
+      <ol class="steps">
+        <li>메인 화면에서 플레이를 누르면 대기방이 열리고, 여섯 글자로 된 초대 코드가 나옵니다.</li>
+        <li>친구는 자기 게임에서 플레이를 누르고 ‘다른 방 코드로 참가’에 그 코드를 칩니다.</li>
+        <li>방장이 모드를 고르고 시작하기를 누릅니다. 경기 중에도 같은 코드로 들어올 수 있습니다.</li>
+      </ol>
+      <p class="soft">모두 같은 버전이어야 만날 수 있습니다. 게임 안에는 아직 채팅이 없으니 코드는 메신저로 보내 주세요. 방장이 나가면 방이 없어집니다.</p>
+      <figure class="shot"><img loading="lazy" src="images/lobby.webp" width="1600" height="900" alt="대기방 화면. 왼쪽 아래에 여섯 글자 초대 코드와 코드 복사 버튼, 오른쪽 아래에 시작하기 버튼이 있습니다."></figure>
+    </section>
+
+    <section id="install">
+      <h2>설치 방법</h2>
+      <p>설치 프로그램은 없습니다. 64비트 Windows 10(21H1) 이상에서 켤 수 있습니다.</p>
+      <ol class="steps">
+        <li>받은 zip 파일을 마우스 오른쪽 버튼으로 누르고 ‘압축 풀기’를 고릅니다. 압축을 풀지 않고 안에서 바로 켜면 실행되지 않습니다.</li>
+        <li>푼 폴더에서 SignalFPS.exe를 실행합니다.</li>
+      </ol>
+      <div class="note">
+        <p>처음 켤 때 파란색 ‘Windows의 PC 보호’ 창이 나올 수 있습니다. 개인이 만들어 서명 인증서가 없는 프로그램이라 Windows가 확인하는 것입니다. ‘추가 정보’를 누르고 ‘실행’을 누르면 켜집니다.</p>
+        <p>이 페이지에서 직접 받은 파일일 때만 그렇게 해 주세요.</p>
+      </div>
+      <p class="after">새 버전이 나오면 게임을 켰을 때 알려 줍니다. 새 버전은 새 폴더에 풀고, 옛 폴더는 지워도 됩니다. 설정과 고른 스킨은 그대로 남습니다.</p>
+      <div class="get last"><a class="download" role="link" aria-disabled="true" data-download>준비 중입니다</a></div>
+    </section>
+
+    <section id="changes">
+      <h2>바뀐 점</h2>
+      <h3 class="after" data-detail hidden>버전 <span data-version></span></h3>
+      <ul class="changes" data-notes data-ready></ul>
+      <p data-failed>버전 정보를 불러오지 못했습니다. 잠시 뒤에 페이지를 새로 열어 주세요.</p>
+      <noscript><p>버전 정보와 다운로드 버튼은 자바스크립트를 켜야 나옵니다.</p></noscript>
+    </section>
+
+    <footer>개인이 만든 게임입니다. 광고와 결제가 없습니다. 글꼴은 Noto Sans KR입니다 (<a href="fonts/OFL.txt">SIL Open Font License</a>).</footer>
+  </main>
+</div>
+<script src="site.js"></script>
+</body>
+</html>
